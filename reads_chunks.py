@@ -1,10 +1,13 @@
 import requests
+from torch import embedding
 
-r = requests.post("http://localhost:11434/api/embeddings", json ={
-    "model": "bge-m3",
-    "prompt": "What is the capital of France?"
+def create_embedding(text):
+    r = requests.post("http://localhost:11434/api/embeddings", json ={
+        "model": "bge-m3",
+        "prompt": text
+    })
+    embedding= r.json()["embedding"]
+    return embedding
 
-})
-
-embeddings = r.json()["embedding"]
-print(embeddings[0:5])
+a = create_embedding("What is the capital of France?")
+print(a)
