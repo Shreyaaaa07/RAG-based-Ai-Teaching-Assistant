@@ -28,6 +28,7 @@ import json
 import requests
 
 # ---------- Settings ----------
+def create_embedding(tet_list):
 OLLAMA_URL = "http://localhost:11434/api/embed"
 MODEL_NAME = "bge-m3"
 TEST_MODE = True   # True = process only the first JSON file. Set to False to process all files.
