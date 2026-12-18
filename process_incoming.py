@@ -24,5 +24,4 @@ for idx in top_idx:
     print(df.loc[idx, "text"])
 
     for index, item in df.iterrows():
-        print(index, item["title"], item["number"], item["text"])
-        
+        print(index, item["title"], item["number"], item["text"],item["start"],item["end"])
