@@ -1,9 +1,11 @@
 import os
 import json
+from pyexpat import model
 from more_itertools import flatten
 import requests
 import numpy as np
 import pandas as pd
+import joblib
 
 # ---------- Settings ----------
 OLLAMA_URL = "http://localhost:11434/api/embed"
@@ -94,6 +96,8 @@ def main():
 
     # ----- 3. Ask a question and search -----
     df = pd.DataFrame.from_records(all_results)
+    #save this dataframe
+    joblib.dump(df, "embeddings.joblib")
 
     incoming_query = input("\nAsk a Question: ")
     question_embedding = create_embedding([incoming_query])[0]
