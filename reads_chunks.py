@@ -77,7 +77,9 @@ def main():
 
             df = pd.DataFrame.from_records(all_results)
             print(df)
-
+            incoming_query = input("Ask a Question: ")
+            question_embedding = create_embedding([incoming_query])[0]
+            print(question_embedding)
             print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
