@@ -1,15 +1,15 @@
 import os
 import json
 import requests
-import pandas as pd
-from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
+import pandas as pd
 
 # ---------- Settings ----------
 OLLAMA_URL = "http://localhost:11434/api/embed"
 MODEL_NAME = "bge-m3"
 TEST_MODE = True   # True = process only the first JSON file. Set to False to process all files.
 BATCH_SIZE = 32    # how many chunks to embed per request
+TOP_K = 3          # how many best matching chunks to show
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(
@@ -44,6 +44,15 @@ def load_chunks(path):
     return data
 
 
+def cosine_similarity(matrix, query_vec):
+    """Cosine similarity between every row of `matrix` and one query vector."""
+    matrix = np.asarray(matrix, dtype=float)
+    query_vec = np.asarray(query_vec, dtype=float)
+    return matrix @ query_vec / (
+        np.linalg.norm(matrix, axis=1) * np.linalg.norm(query_vec)
+    )
+
+
 # ---------- Main ----------
 def main():
     json_files = [f for f in os.listdir(JSON_DIR) if f.endswith(".json")]
@@ -56,11 +65,11 @@ def main():
     all_results = []
     chunk_id = 0
 
+    # ----- 1. Create embeddings for every chunk -----
     for file_name in json_files:
         path = os.path.join(JSON_DIR, file_name)
         chunks = load_chunks(path)
         print(f"{file_name}: {len(chunks)} chunks")
-        print(f"  embedding chunks in batches of {json_files[0]}...")
 
         for i in range(0, len(chunks), BATCH_SIZE):
             batch = chunks[i:i + BATCH_SIZE]
@@ -74,34 +83,31 @@ def main():
                 item["embedding"] = vector
                 all_results.append(item)
                 chunk_id += 1
-                break  # Remove this break if you want to process all chunks in the batch
-            # print(all_results)
 
+            print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
 
-            df    # ---------- Search ----------
+    # ----- 2. Save embeddings -----
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        json.dump(all_results, f, ensure_ascii=False)
+    print(f"Saved {len(all_results)} embeddings to {OUTPUT_FILE}")
+
+    # ----- 3. Ask a question and search -----
     df = pd.DataFrame.from_records(all_results)
 
-    incoming_query = input("Ask a Question: ")
+    incoming_query = input("\nAsk a Question: ")
     question_embedding = create_embedding([incoming_query])[0]
 
-    # compare the question with every chunk embedding
     similarities = cosine_similarity(
-        np.vstack(df["embedding"].values), [question_embedding]
-    ).flatten()
+        np.vstack(df["embedding"].values), question_embedding
+    )
 
-    top_k = 3
-    top_idx = similarities.argsort()[::-1][:top_k]
-    results = df.loc[top_idx]
+    top_idx = similarities.argsort()[::-1][:TOP_K]
 
     for idx in top_idx:
         print(f"\nScore: {similarities[idx]:.3f}")
+        print(f"File: {df.loc[idx, 'source_file']}")
         print(df.loc[idx, "text"])
-
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(all_results, f, ensure_ascii=False)
-
-    print(f"Saved {len(all_results)} embeddings to {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
-    main()
+    main() 
