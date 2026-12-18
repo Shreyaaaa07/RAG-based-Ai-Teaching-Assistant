@@ -28,11 +28,11 @@ import json
 import requests
 
 # ---------- Settings ----------
-def create_embedding(tet_list):
 OLLAMA_URL = "http://localhost:11434/api/embed"
 MODEL_NAME = "bge-m3"
-TEST_MODE = True   # True = process only the first JSON file. Set to False to process all files.
+TEST_MODE = True  # True = process only the first JSON file. Set to False to process all files.
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(
     BASE_DIR,
