@@ -14,6 +14,7 @@ TEST_MODE = True   # True = process only the first JSON file. Set to False to pr
 BATCH_SIZE = 32    # how many chunks to embed per request
 TOP_K = 3          # how many best matching chunks to show
 
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(
     BASE_DIR,
