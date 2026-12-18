@@ -3,6 +3,7 @@ import json
 import requests
 import pandas as pd
 from sklearn.metrics.pairwise import cosine_similaarity
+import numpy as np
 
 # ---------- Settings ----------
 OLLAMA_URL = "http://localhost:11434/api/embed"
@@ -76,12 +77,17 @@ def main():
                 break  # Remove this break if you want to process all chunks in the batch
             # print(all_results)
 
+
             df = pd.DataFrame.from_records(all_results)
             print(df)
             incoming_query = input("Ask a Question: ")
             question_embedding = create_embedding([incoming_query])[0]
             print(question_embedding)
             print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
+            #Find similarities of question_embedding with other embeddings
+            # similarities = cosine_similarity(df['embedding'].values, [a])
+            print(np.vstack(df["embedding"].values))
+            print(np.vstack(df["embedding"].shape))
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(all_results, f, ensure_ascii=False)
