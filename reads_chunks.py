@@ -1,5 +1,6 @@
 import os
 import json
+from more_itertools import flatten
 import requests
 import numpy as np
 import pandas as pd
@@ -83,6 +84,11 @@ def main():
                 item["embedding"] = vector
                 all_results.append(item)
                 chunk_id += 1
+                all_results.append(chunk)
+                if(i==3):
+                    break
+            break    
+
 
             print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
 
@@ -98,8 +104,9 @@ def main():
     question_embedding = create_embedding([incoming_query])[0]
 
     similarities = cosine_similarity(
-        np.vstack(df["embedding"].values), question_embedding
-    )
+        np.vstack(df["embedding"].values), [question_embedding]),flatten()
+    print(similarities)
+    
 
     top_idx = similarities.argsort()[::-1][:TOP_K]
 
