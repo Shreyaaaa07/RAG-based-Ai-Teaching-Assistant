@@ -13,8 +13,10 @@ question_embedding = create_embedding([incoming_query])[0]
 
 similarities = cosine_similarity(
     np.vstack(df["embedding"].values),
-    question_embedding
+    [question_embedding]).flatten(
 )
+print(similarities)
+yop_results = 5 
 
 top_idx = similarities.argsort()[::-1][:TOP_K]
 top_idx = similarities.argsort()[::-1][:TOP_K]
