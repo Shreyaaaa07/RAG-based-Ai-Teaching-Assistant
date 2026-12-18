@@ -1,6 +1,7 @@
 import os
 import json
 import requests
+import pandas as pd
 
 # ---------- Settings ----------
 OLLAMA_URL = "http://localhost:11434/api/embed"
@@ -70,6 +71,11 @@ def main():
                 item["embedding"] = vector
                 all_results.append(item)
                 chunk_id += 1
+                break  # Remove this break if you want to process all chunks in the batch
+            # print(all_results)
+
+            df = pd.DataFrame.from_records(all_results)
+            print(df)
 
             print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
 
