@@ -78,17 +78,12 @@ def main():
             vectors = create_embedding(texts)
 
             for chunk, vector in zip(batch, vectors):
-                item = dict(chunk)            # keep title, start, end, etc.
+                item = dict(chunk)
                 item["chunk_id"] = chunk_id
                 item["source_file"] = file_name
                 item["embedding"] = vector
                 all_results.append(item)
                 chunk_id += 1
-                all_results.append(chunk)
-                if(i==3):
-                    break
-            break    
-
 
             print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
 
@@ -102,11 +97,14 @@ def main():
 
     incoming_query = input("\nAsk a Question: ")
     question_embedding = create_embedding([incoming_query])[0]
+    lengths = df["embedding"].apply(lambda e: len(e) if hasattr(e, "__len__") else -1)
+    print(lengths.value_counts())
+    print(df[lengths != 1024][["source_file", "embedding"]].head())
 
     similarities = cosine_similarity(
-        np.vstack(df["embedding"].values), [question_embedding]),flatten()
-    print(similarities)
-    
+    np.vstack(df["embedding"].values),
+    np.array(question_embedding).reshape(1, -1)
+    ).flatten()
 
     top_idx = similarities.argsort()[::-1][:TOP_K]
 
@@ -117,4 +115,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main() 
+    main()
