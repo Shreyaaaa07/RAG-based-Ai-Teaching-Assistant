@@ -27,7 +27,9 @@ for idx in top_idx:
     print(df.loc[idx, "text"])
 
 # Build the prompt from only the top matches
-prompt = f"The user asked this question: {incoming_query}\n\nRelevant video chunks:\n"
+prompt = f'''Here are video subtitle chunks containing video title,video number, start time in seconds, end time in seconds, and the text at that time
+
+ {incoming_query}user asked the question related to the video chunks, you have to answers where and how much content is taught where (in which video and at what timestamp) and guide the user to go to that particular video '''
 for index, item in new_df.iterrows():
     prompt += (
         f"{item['title']} (video {item['number']}), "
