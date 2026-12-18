@@ -2,7 +2,7 @@ import os
 import json
 import requests
 import pandas as pd
-from sklearn.metrics.pairwise import cosine_similaarity
+from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 
 # ---------- Settings ----------
@@ -78,16 +78,24 @@ def main():
             # print(all_results)
 
 
-            df = pd.DataFrame.from_records(all_results)
-            print(df)
-            incoming_query = input("Ask a Question: ")
-            question_embedding = create_embedding([incoming_query])[0]
-            print(question_embedding)
-            print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
-            #Find similarities of question_embedding with other embeddings
-            # similarities = cosine_similarity(df['embedding'].values, [a])
-            print(np.vstack(df["embedding"].values))
-            print(np.vstack(df["embedding"].shape))
+            df    # ---------- Search ----------
+    df = pd.DataFrame.from_records(all_results)
+
+    incoming_query = input("Ask a Question: ")
+    question_embedding = create_embedding([incoming_query])[0]
+
+    # compare the question with every chunk embedding
+    similarities = cosine_similarity(
+        np.vstack(df["embedding"].values), [question_embedding]
+    ).flatten()
+
+    top_k = 3
+    top_idx = similarities.argsort()[::-1][:top_k]
+    results = df.loc[top_idx]
+
+    for idx in top_idx:
+        print(f"\nScore: {similarities[idx]:.3f}")
+        print(df.loc[idx, "text"])
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(all_results, f, ensure_ascii=False)
