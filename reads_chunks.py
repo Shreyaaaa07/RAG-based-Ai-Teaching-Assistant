@@ -110,7 +110,7 @@ def main():
     print(f"Max index: {similarities.argmax()}")
     max_idx = similarities.argmax()
     new_df = df.loc[max_idx]
-    print(new_df)
+    print(new_df[["title", "number", "text"]])
 
     top_idx = similarities.argsort()[::-1][:TOP_K]
     
