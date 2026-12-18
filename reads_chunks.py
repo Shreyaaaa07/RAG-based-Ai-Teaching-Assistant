@@ -21,8 +21,7 @@
 #     break
 
 
-# # a = create_embedding("What is the capital of France?")
-# # print(a)
+
 import os
 import json
 import requests
@@ -31,8 +30,8 @@ import requests
 OLLAMA_URL = "http://localhost:11434/api/embed"
 MODEL_NAME = "bge-m3"
 TEST_MODE = True  # True = process only the first JSON file. Set to False to process all files.
+BATCH_SIZE = 32   # how many chunks to embed per request
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(
     BASE_DIR,
@@ -45,14 +44,25 @@ OUTPUT_FILE = os.path.join(BASE_DIR, "embeddings.json")
 
 
 # ---------- Embedding function ----------
-def create_embedding(text):
+def create_embedding(text_list):
+    """Send a list of texts to Ollama and return a list of vectors."""
     response = requests.post(
         OLLAMA_URL,
-        json={"model": MODEL_NAME, "input": text},
+        json={"model": MODEL_NAME, "input": text_list},
         timeout=120,
     )
     response.raise_for_status()
-    return response.json()["embeddings"][0]
+    return response.json()["embeddings"]
+
+
+# ---------- Helpers ----------
+def load_chunks(path):
+    """Load chunks from a JSON file (list, or dict with a 'chunks' key)."""
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if isinstance(data, dict):
+        return data.get("chunks", [])
+    return data
 
 
 # ---------- Main ----------
@@ -60,29 +70,37 @@ def main():
     json_files = [f for f in os.listdir(JSON_DIR) if f.endswith(".json")]
     print("Found files:", json_files)
 
-    my_dicts = []
-    chunk_id = 0
+    if TEST_MODE:
+        json_files = json_files[:1]
+        print("TEST_MODE is on, processing only:", json_files)
 
-    for json_file in json_files:
-        with open(os.path.join(JSON_DIR, json_file), "r", encoding="utf-8") as f:
-            content = json.load(f)
+    all_results = []
 
-        for chunk in content["chunks"]:
-            chunk["chunk_id"] = chunk_id
-            chunk["embedding"] = create_embedding(chunk["text"])
-            my_dicts.append(chunk)
-            print(f"chunk {chunk_id} done, embedding length = {len(chunk['embedding'])}")
-            chunk_id += 1
+    for file_name in json_files:
+        path = os.path.join(JSON_DIR, file_name)
+        chunks = load_chunks(path)
+        print(f"{file_name}: {len(chunks)} chunks")
 
-        if TEST_MODE:
-            break   # stops after the first file while testing
+        for i in range(0, len(chunks), BATCH_SIZE):
+            batch = chunks[i:i + BATCH_SIZE]
+            texts = [c["text"] for c in batch]
+            vectors = create_embedding(texts)
 
-    print("Total chunks:", len(my_dicts))
+            for chunk, vector in zip(batch, vectors):
+                item = dict(chunk)          # keep title, start, end, etc.
+                item["source_file"] = file_name
+                item["embedding"] = vector
+                all_results.append(item)
+
+            print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(my_dicts, f)
-    print("Saved to", OUTPUT_FILE)
+        json.dump(all_results, f, ensure_ascii=False)
+
+    print(f"Saved {len(all_results)} embeddings to {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
     main()
+a = create_embedding("What is the capital of France?")
+print(a)
