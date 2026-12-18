@@ -25,3 +25,4 @@ for idx in top_idx:
 
     for index, item in df.iterrows():
         print(index, item["title"], item["number"], item["text"])
+        
