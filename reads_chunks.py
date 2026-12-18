@@ -2,6 +2,7 @@ import os
 import json
 import requests
 import pandas as pd
+from sklearn.metrics.pairwise import cosine_similaarity
 
 # ---------- Settings ----------
 OLLAMA_URL = "http://localhost:11434/api/embed"
