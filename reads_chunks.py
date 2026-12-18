@@ -1,27 +1,3 @@
-# import json
-
-# import requests
-# from torch import embedding
-# import os
-
-# def create_embedding(text):
-#     r = requests.post("http://localhost:11434/api/embeddings", json ={
-#         "model": "bge-m3",
-#         "prompt": text
-#     })
-#     embedding= r.json()["embedding"]
-#     return embedding
-
-# jsons = os.listdir("jsons")
-# for json_file in jsons:
-#     with open(f"json/{json_file}", "r") as f:
-#         content = json.load(f)
-#     for chunk in content['chunks']:    
-#             print(chunk)
-#     break
-
-
-
 import os
 import json
 import requests
@@ -29,8 +5,8 @@ import requests
 # ---------- Settings ----------
 OLLAMA_URL = "http://localhost:11434/api/embed"
 MODEL_NAME = "bge-m3"
-TEST_MODE = True  # True = process only the first JSON file. Set to False to process all files.
-BATCH_SIZE = 32   # how many chunks to embed per request
+TEST_MODE = True   # True = process only the first JSON file. Set to False to process all files.
+BATCH_SIZE = 32    # how many chunks to embed per request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_DIR = os.path.join(
@@ -75,6 +51,7 @@ def main():
         print("TEST_MODE is on, processing only:", json_files)
 
     all_results = []
+    chunk_id = 0
 
     for file_name in json_files:
         path = os.path.join(JSON_DIR, file_name)
@@ -87,10 +64,12 @@ def main():
             vectors = create_embedding(texts)
 
             for chunk, vector in zip(batch, vectors):
-                item = dict(chunk)          # keep title, start, end, etc.
+                item = dict(chunk)            # keep title, start, end, etc.
+                item["chunk_id"] = chunk_id
                 item["source_file"] = file_name
                 item["embedding"] = vector
                 all_results.append(item)
+                chunk_id += 1
 
             print(f"  embedded {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
 
@@ -102,5 +81,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-a = create_embedding("What is the capital of France?")
-print(a)
