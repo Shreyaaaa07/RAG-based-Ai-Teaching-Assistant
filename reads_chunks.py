@@ -99,31 +99,4 @@ def main():
     #save this dataframe
     joblib.dump(df, "embeddings.joblib")
 
-    incoming_query = input("\nAsk a Question: ")
-    question_embedding = create_embedding([incoming_query])[0]
-    lengths = df["embedding"].apply(lambda e: len(e) if hasattr(e, "__len__") else -1)
-    print(lengths.value_counts())
-    print(df[lengths != 1024][["source_file", "embedding"]].head())
-
-    similarities = cosine_similarity(
-        np.vstack(df["embedding"].values),
-        question_embedding
-    )
-    print(similarities)
-    print(similarities.argsort()[::-1][0:3])
-    print(f"Max index: {similarities.argmax()}")
-    max_idx = similarities.argmax()
-    new_df = df.loc[max_idx]
-    print(new_df[["title", "number", "text"]])
-
-    top_idx = similarities.argsort()[::-1][:TOP_K]
-    
-
-    for idx in top_idx:
-        print(f"\nScore: {similarities[idx]:.3f}")
-        print(f"File: {df.loc[idx, 'source_file']}")
-        print(df.loc[idx, "text"])
-
-
-if __name__ == "__main__":
-    main()
+   
