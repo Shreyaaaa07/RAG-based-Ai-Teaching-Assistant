@@ -22,3 +22,6 @@ for idx in top_idx:
     print(f"\nScore: {similarities[idx]:.3f}")
     print(f"File: {df.loc[idx, 'source_file']}")
     print(df.loc[idx, "text"])
+
+    for index, item in df.iterrows():
+        print(index, item["title"], item["number"], item["text"])
