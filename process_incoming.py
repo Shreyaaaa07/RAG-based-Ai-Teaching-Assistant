@@ -27,9 +27,17 @@ for idx in top_idx:
     print(df.loc[idx, "text"])
 
 # Build the prompt from only the top matches
-prompt = f'''Here are video subtitle chunks containing video title,video number, start time in seconds, end time in seconds, and the text at that time
+prompt = f'''I am teaching web development using web devlopment course. Here are video subtitle chunks containing video title,video number, start time in seconds, end time in seconds, and the text at that time:
 
- {incoming_query}user asked the question related to the video chunks, you have to answers where and how much content is taught where (in which video and at what timestamp) and guide the user to go to that particular video '''
+{new_df.to_json()}
+----------------------------------
+
+
+{incoming_query}user asked the question related to the video chunks, you have to answers where and how much content is taught in which  (in which video and at what timestamp) and guide the user to go to that particular video, If users asks unrelated question, tell him that you can only answers quuestions related to the course
+'''
+
+with open("prompt.txt", "w") as f:
+    f.write(prompt)
 for index, item in new_df.iterrows():
     prompt += (
         f"{item['title']} (video {item['number']}), "
