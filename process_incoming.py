@@ -17,11 +17,22 @@ similarities = cosine_similarity(
 )
 
 top_idx = similarities.argsort()[::-1][:TOP_K]
+top_idx = similarities.argsort()[::-1][:TOP_K]
+new_df = df.loc[top_idx]
 
+# Show the matches
 for idx in top_idx:
     print(f"\nScore: {similarities[idx]:.3f}")
     print(f"File: {df.loc[idx, 'source_file']}")
     print(df.loc[idx, "text"])
 
-    for index, item in df.iterrows():
-        print(index, item["title"], item["number"], item["text"],item["start"],item["end"])
+# Build the prompt from only the top matches
+prompt = f"The user asked this question: {incoming_query}\n\nRelevant video chunks:\n"
+for index, item in new_df.iterrows():
+    prompt += (
+        f"{item['title']} (video {item['number']}), "
+        f"{item['start']}s-{item['end']}s: {item['text']}\n"
+    )
+
+print("\n----- PROMPT -----")
+print(prompt)
