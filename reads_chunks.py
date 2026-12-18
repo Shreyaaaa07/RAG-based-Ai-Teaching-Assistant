@@ -105,8 +105,12 @@ def main():
         np.vstack(df["embedding"].values),
         question_embedding
     )
+    print(similarities)
+    print(similarities.argsort()[::-1][0:3])
+    print(f"Max index: {similarities.argmax()}")
 
     top_idx = similarities.argsort()[::-1][:TOP_K]
+    
 
     for idx in top_idx:
         print(f"\nScore: {similarities[idx]:.3f}")
