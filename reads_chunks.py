@@ -102,9 +102,9 @@ def main():
     print(df[lengths != 1024][["source_file", "embedding"]].head())
 
     similarities = cosine_similarity(
-    np.vstack(df["embedding"].values),
-    np.array(question_embedding).reshape(1, -1)
-    ).flatten()
+        np.vstack(df["embedding"].values),
+        question_embedding
+    )
 
     top_idx = similarities.argsort()[::-1][:TOP_K]
 
