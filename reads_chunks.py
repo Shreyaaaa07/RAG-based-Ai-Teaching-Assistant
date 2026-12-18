@@ -58,6 +58,7 @@ def main():
         path = os.path.join(JSON_DIR, file_name)
         chunks = load_chunks(path)
         print(f"{file_name}: {len(chunks)} chunks")
+        print(f"  embedding chunks in batches of {json_files[0]}...")
 
         for i in range(0, len(chunks), BATCH_SIZE):
             batch = chunks[i:i + BATCH_SIZE]
