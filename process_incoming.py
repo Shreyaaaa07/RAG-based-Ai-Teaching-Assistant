@@ -19,6 +19,7 @@ def inference(prompt, model="deepseek-r1"):
     answer = response["response"]
     # remove deepseek-r1's reasoning block
     return re.sub(r"<think>.*?</think>", "", answer, flags=re.DOTALL).strip()
+    return response
 
 
 # Load the saved embeddings (created by running reads_chunks.py once)
