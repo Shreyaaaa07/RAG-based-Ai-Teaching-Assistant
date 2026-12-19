@@ -10,7 +10,7 @@ def inference(prompt, model="deepseek-r1"):
     r = requests.post(
         "http://localhost:11434/api/generate",
         json={
-            "model": model,
+            "model": "deepseek-r1",
             "prompt": prompt,
             "stream": False,
         },
