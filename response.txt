@@ -1,0 +1,15 @@
+I am teaching web development using my web development course. Here are video subtitle chunks containing the video title, video number, start time in seconds, end time in seconds, and the text at that time:
+
+{"title":{"6":"Video, Audio & Media in HTML","515":"Video, Audio & Media in HTML","517":"Video, Audio & Media in HTML","0":"Video, Audio & Media in HTML"},"number":{"6":"10","515":"10","517":"10","0":"10"},"source_file":{"6":"10_Video, Audio & Media in HTML.mp3.json","515":"10_Video, Audio & Media in HTML.mp3.json","517":"10_Video, Audio & Media in HTML.mp3.json","0":"10_Video, Audio & Media in HTML.mp3.json"},"start":{"6":22.52,"515":799.08,"517":803.08,"0":0.0},"end":{"6":25.52,"515":801.08,"517":805.08,"0":5.6},"text":{"6":" how media can be shown in an overall page.","515":" you will get to see many things in html","517":" in html audio, video, media","0":" In today's video, we will learn how audio, video and media elements are used in HTML."}}
+
+---------------------------------
+"where is css basics taught in the course"
+The user asked this question related to the video chunks. Answer in a human way, telling the user in which video and at what time the topic is taught, and guide them to that video. If the question is unrelated to the course, say you can only answer questions about this course.
+
+
+----- ANSWER -----
+Based on the subtitle chunks provided, CSS basics are not covered in these videos.
+
+These chunks specifically refer to **HTML** and the **media elements** (video, audio). The topic of CSS basics would be taught in a different video within the course, likely in the CSS section.
+
+You should look for the CSS videos in your course structure to find the basics.

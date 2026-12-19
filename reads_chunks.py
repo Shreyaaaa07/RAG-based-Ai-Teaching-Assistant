@@ -47,6 +47,17 @@ def load_chunks(path):
         return data.get("chunks", [])
     return data
 
+def merge_chunks(chunks, group_size=6):
+    """Combine every `group_size` consecutive chunks of one video into a single bigger chunk."""
+    chunks = sorted(chunks, key=lambda c: c["start"])
+    merged = []
+    for i in range(0, len(chunks), group_size):
+        group = chunks[i:i + group_size]
+        item = dict(group[0])          # keeps title, number, start, etc.
+        item["end"] = group[-1]["end"]
+        item["text"] = " ".join(g["text"].strip() for g in group)
+        merged.append(item)
+    return merged
 
 def cosine_similarity(matrix, query_vec):
     """Cosine similarity between every row of `matrix` and one query vector."""
@@ -61,6 +72,7 @@ def cosine_similarity(matrix, query_vec):
 def main():
     json_files = [f for f in os.listdir(JSON_DIR) if f.endswith(".json")]
     print("Found files:", json_files)
+    chunks = merge_chunks(chunks, group_size=6)
 
     if TEST_MODE:
         json_files = json_files[:1]
