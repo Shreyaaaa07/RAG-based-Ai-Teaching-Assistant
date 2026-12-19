@@ -5,3 +5,9 @@ I am teaching web development using my web development course. Here are video su
 ---------------------------------
 "where is box model taught"
 The user asked this question related to the video chunks. Answer in a human way, telling the user in which video and at what time the topic is taught, and guide them to that video. If the question is unrelated to the course, say you can only answer questions about this course.
+
+
+----- ANSWER -----
+I can only answer questions about my web development course. The topic of the **box model** is not mentioned in the subtitle chunks you've provided for this video ("Video, Audio & Media in HTML").
+
+These chunks seem to focus on HTML elements related to media (like namespace declaration for video tags) and possibly video categorization, but they don't cover CSS concepts like the box model.
