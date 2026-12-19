@@ -1,8 +1,25 @@
 import json
-import pandas as pd
-from reads_chunks import create_embedding, cosine_similarity, OUTPUT_FILE, TOP_K
+import re
 import numpy as np
+import pandas as pd
 import requests
+from reads_chunks import create_embedding, cosine_similarity, OUTPUT_FILE, TOP_K
+
+
+def inference(prompt, model="deepseek-r1"):
+    r = requests.post(
+        "http://localhost:11434/api/generate",
+        json={
+            "model": model,
+            "prompt": prompt,
+            "stream": False,
+        },
+    )
+    response = r.json()
+    answer = response["response"]
+    # remove deepseek-r1's reasoning block
+    return re.sub(r"<think>.*?</think>", "", answer, flags=re.DOTALL).strip()
+
 
 # Load the saved embeddings (created by running reads_chunks.py once)
 with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
@@ -13,7 +30,7 @@ question_embedding = create_embedding([incoming_query])[0]
 
 similarities = cosine_similarity(
     np.vstack(df["embedding"].values),
-    question_embedding
+    question_embedding,
 )
 
 top_idx = similarities.argsort()[::-1][:TOP_K]
@@ -35,15 +52,10 @@ prompt = f'''I am teaching web development using my web development course. Here
 The user asked this question related to the video chunks. Answer in a human way, telling the user in which video and at what time the topic is taught, and guide them to that video. If the question is unrelated to the course, say you can only answer questions about this course.
 '''
 
-with open("prompt.txt", "w") as f:
+with open("prompt.txt", "w", encoding="utf-8") as f:
     f.write(prompt)
-for index, item in new_df.iterrows():
-    prompt += (
-        f"{item['title']} (video {item['number']}), "
-        f"{item['start']}s-{item['end']}s: {item['text']}\n"
-    )
+response = inference(prompt)
+print(inference(prompt))
 
-print("\n----- PROMPT -----")
-print(prompt)
-
-
+print("\n----- ANSWER -----")
+print(inference(prompt))
